@@ -1,0 +1,12 @@
+[Unit]
+Description=Log CPU, memory, swap and disk usage to CSV
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/server-utils resource-monitor --config /etc/server-utils/server-utils.conf --count 0 --interval 60
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=Check critical services and restart failed ones
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/server-utils service-watchdog --config /etc/server-utils/server-utils.conf --quiet

@@ -1,0 +1,15 @@
+# config-sync manifest
+#
+# Format: local path | remote host | remote path
+#
+# Blank lines and lines starting with # are ignored. Relative local paths are
+# resolved from this file's directory. A trailing slash on the local path
+# copies the directory contents; without one, rsync creates the directory on
+# the remote. The remote path is passed to rsync unchanged.
+#
+# Example:
+# /srv/configs/nginx/nginx.conf | web1.example.com | /etc/nginx/nginx.conf
+# /srv/configs/systemd/ | web1.example.com | /etc/systemd/system/
+# ~/.config/git/config | build1.example.com | /home/deploy/.config/git/config
+#
+# Use "--host web1.example.com" to sync only one host, and "--dry-run" first.

@@ -1,0 +1,11 @@
+[Unit]
+Description=Log per-interface bandwidth rates to CSV
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/server-utils bandwidth-logger --config /etc/server-utils/server-utils.conf --count 0 --interval 60
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

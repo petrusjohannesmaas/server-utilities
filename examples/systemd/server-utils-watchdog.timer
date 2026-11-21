@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the service watchdog every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Unit=server-utils-watchdog.service
+
+[Install]
+WantedBy=timers.target

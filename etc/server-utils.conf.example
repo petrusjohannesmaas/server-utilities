@@ -1,0 +1,92 @@
+# server-utilities configuration
+#
+# Copy this file to etc/server-utils.conf next to the scripts, or to
+# /etc/server-utils/server-utils.conf, and edit the values.
+#
+# Values are literal: there is no shell expansion, so do not use ~ or $HOME.
+# Paths containing spaces are not supported. Environment variables override
+# this file: STATE_DIR=/tmp/state server-utils disk-space
+#
+# For a per-user install, change STATE_DIR and LOG_DIR to a directory under
+# your home, for example /home/you/.local/state/server-utils.
+
+# Shared paths
+STATE_DIR=/var/lib/server-utils
+LOG_DIR=/var/log/server-utils
+
+# Monitoring
+MONITOR_CSV=/var/lib/server-utils/metrics/resource-usage.csv
+MONITOR_MOUNTS=/
+MONITOR_INTERVAL=5
+MONITOR_COUNT=1
+
+WATCHDOG_SERVICES=ssh nginx
+URL_CHECK_URLS=https://example.com
+URL_CHECK_TIMEOUT=10
+URL_CHECK_NOTIFY=0
+
+DISK_WARN_PERCENT=80
+DISK_CRITICAL_PERCENT=90
+DISK_CLEANUP_DIRS=/var/log /tmp
+DISK_CLEANUP_AGE_DAYS=14
+
+# Security
+LOG_ANALYZER_FILES=/var/log/auth.log /var/log/secure
+LOG_ANALYZER_TOP=10
+LOG_ANALYZER_WARN=20
+LOG_ANALYZER_CRITICAL=100
+
+FIREWALL_DIR=/var/lib/server-utils/firewall
+FIREWALL_KEEP=20
+FIREWALL_TOOL=auto
+
+CERT_HOSTS=example.com:443
+CERT_WARN_DAYS=30
+CERT_CRITICAL_DAYS=7
+CERT_TIMEOUT=10
+
+# Deployment
+SYNC_MANIFEST=/etc/server-utils/sync.conf
+SYNC_SSH_OPTIONS=-o BatchMode=yes
+
+SNAPSHOT_DIR=/var/lib/server-utils/snapshots
+SNAPSHOT_PATHS=/etc
+SNAPSHOT_EXCLUDES=proc/* sys/* dev/* run/* */node_modules/* */.cache/*
+SNAPSHOT_COMPRESSION=gzip
+SNAPSHOT_KEEP=7
+
+ROLLBACK_DIR=/var/lib/server-utils/rollback
+ROLLBACK_KEEP=5
+
+# Maintenance
+LOG_ROTATE_PATHS=/var/log
+LOG_ROTATE_PATTERNS=*.log *.log.[0-9]* syslog messages secure auth.log
+LOG_ROTATE_COMPRESS_AFTER_DAYS=2
+LOG_ROTATE_DELETE_AFTER_DAYS=30
+
+TMP_PURGE_PATHS=/tmp
+TMP_PURGE_AGE_DAYS=7
+
+USER_CLEANUP_UID_MIN=1000
+USER_CLEANUP_UID_MAX=59999
+USER_CLEANUP_HOME_ROOT=/home
+USER_CLEANUP_INACTIVE_DAYS=90
+USER_CLEANUP_STALE_HOME_DAYS=180
+USER_CLEANUP_ARCHIVE_DIR=/var/lib/server-utils/user-archives
+
+# Network
+PORT_SCAN_PORTS=22,80,443,3306,5432,6379,8080
+PORT_SCAN_TIMEOUT=1
+
+BANDWIDTH_CSV=/var/lib/server-utils/metrics/bandwidth.csv
+BANDWIDTH_INTERFACES=
+BANDWIDTH_INTERVAL=5
+BANDWIDTH_COUNT=1
+
+# Backups
+BACKUP_BACKEND=rsync
+BACKUP_WORK_DIR=/var/lib/server-utils/backups/staging
+BACKUP_PASSPHRASE_FILE=/etc/server-utils/backup.pass
+BACKUP_SSH_OPTIONS=-o BatchMode=yes
+BACKUP_LOCAL_KEEP=5
+BACKUP_VERIFY_DIR=/var/lib/server-utils/backups/staging

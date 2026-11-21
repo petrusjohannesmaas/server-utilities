@@ -1,0 +1,23 @@
+# Local configuration and secrets
+etc/server-utils.conf
+etc/sync.conf
+etc/backup.pass
+
+# Runtime data
+var/
+state/
+*.log
+*.csv
+*.tar.gz
+*.tar.zst
+*.enc
+*.sha256
+
+# Benchmark output. Keep the sample result that is already in the repository.
+benchmarking/results/*.txt
+!benchmarking/results/benchmark_2025-05-15_20-33-06.txt
+
+# Temporary files
+*.tmp
+*.swp
+.DS_Store

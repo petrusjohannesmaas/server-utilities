@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# Entry point for the server-utilities scripts.
+
+set -euo pipefail
+
+self=${BASH_SOURCE[0]}
+while [[ -L $self ]]; do
+    dir=$(cd -P -- "$(dirname -- "$self")" && pwd)
+    self=$(readlink -- "$self")
+    [[ $self == /* ]] || self=$dir/$self
+done
+root=$(cd -P -- "$(dirname -- "$self")/.." && pwd)
+
+declare -A commands=(
+    [resource-monitor]="monitoring/resource-monitor.sh"
+    [service-watchdog]="monitoring/service-watchdog.sh"
+    [disk-space]="monitoring/disk-space.sh"
+    [server-stats]="monitoring/server-stats.sh"
+    [url-check]="monitoring/url-check.sh"
+    [log-analyzer]="security/log-analyzer.sh"
+    [firewall-sync]="security/firewall-sync.sh"
+    [cert-check]="security/cert-check.sh"
+    [config-sync]="deployment/config-sync.sh"
+    [snapshot]="deployment/snapshot.sh"
+    [rollback]="deployment/rollback.sh"
+    [log-rotate]="maintenance/log-rotate.sh"
+    [user-cleanup]="maintenance/user-cleanup.sh"
+    [tmp-purge]="maintenance/tmp-purge.sh"
+    [port-scan]="network/port-scan.sh"
+    [bandwidth-logger]="network/bandwidth-logger.sh"
+    [remote-sync]="backup/remote-sync.sh"
+    [verify-backup]="backup/verify-backup.sh"
+    [benchmark]="benchmarking/benchmark.sh"
+)
+
+usage() {
+    cat <<'EOF'
+Usage: server-utils COMMAND [OPTIONS]
+
+Run one of the utilities in this repository. Each command has its own --help.
+
+Commands:
+  Monitoring
+    resource-monitor    Log CPU, memory, swap and disk use to CSV
+    service-watchdog    Check services and restart failed ones
+    disk-space          Warn on full filesystems and optionally clean old files
+    server-stats        Print a one-off system usage report
+    url-check           Check HTTP endpoints and log the result
+
+  Security
+    log-analyzer        Summarise failed logins and other auth events
+    firewall-sync       Back up, inspect and restore firewall rules
+    cert-check          Report TLS certificate expiry dates
+
+  Deployment
+    config-sync         Push files to servers listed in a manifest
+    snapshot            Create a checksummed tarball of selected paths
+    rollback            Keep and restore previous versions of configs or binaries
+
+  Maintenance
+    log-rotate          Compress old logs and delete expired ones
+    user-cleanup        Report unused accounts and remove them safely
+    tmp-purge           Delete old files from temp and cache directories
+
+  Network
+    port-scan           List local listening ports or probe a remote host
+    bandwidth-logger    Log per-interface traffic rates to CSV
+
+  Backups
+    remote-sync         Encrypt and upload an archive over rsync or rclone
+    verify-backup       Decrypt and test backups without restoring over live data
+
+  Benchmarking
+    benchmark           Run CPU, memory and disk benchmarks with sysbench
+
+Other:
+  server-utils list       List commands with descriptions
+  server-utils help       Show this message
+  server-utils --version  Show the version
+
+Configuration defaults to etc/server-utils.conf. Every script also accepts
+--config FILE. Environment variables override the config file.
+EOF
+}
+
+list_commands() {
+    cat <<'EOF'
+resource-monitor    Log CPU, memory, swap and disk use to CSV
+service-watchdog    Check services and restart failed ones
+disk-space          Warn on full filesystems and optionally clean old files
+server-stats        Print a one-off system usage report
+url-check           Check HTTP endpoints and log the result
+log-analyzer        Summarise failed logins and other auth events
+firewall-sync       Back up, inspect and restore firewall rules
+cert-check          Report TLS certificate expiry dates
+config-sync         Push files to servers listed in a manifest
+snapshot            Create a checksummed tarball of selected paths
+rollback            Keep and restore previous versions of configs or binaries
+log-rotate          Compress old logs and delete expired ones
+user-cleanup        Report unused accounts and remove them safely
+tmp-purge           Delete old files from temp and cache directories
+port-scan           List local listening ports or probe a remote host
+bandwidth-logger    Log per-interface traffic rates to CSV
+remote-sync         Encrypt and upload an archive over rsync or rclone
+verify-backup       Decrypt and test backups without restoring over live data
+benchmark           Run CPU, memory and disk benchmarks with sysbench
+EOF
+}
+
+case ${1:-} in
+    "")
+        usage
+        ;;
+    -h | --help | help)
+        usage
+        ;;
+    --version | version)
+        printf 'server-utils 0.1.0\n'
+        ;;
+    list)
+        list_commands
+        ;;
+    -*)
+        printf 'server-utils: unknown option: %s\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+    *)
+        command_name=$1
+        shift
+        script=${commands[$command_name]:-}
+        if [[ -z $script ]]; then
+            printf 'server-utils: unknown command: %s\n' "$command_name" >&2
+            printf "Run 'server-utils list' to see available commands.\n" >&2
+            exit 2
+        fi
+        exec bash "$root/$script" "$@"
+        ;;
+esac

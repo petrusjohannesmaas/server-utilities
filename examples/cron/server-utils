@@ -1,0 +1,45 @@
+# /etc/cron.d/server-utils
+#
+# Install with:
+#   sudo cp examples/cron/server-utils /etc/cron.d/server-utils
+#   sudo chmod 644 /etc/cron.d/server-utils
+#
+# Create /etc/server-utils/server-utils.conf first. The service-watchdog,
+# firewall-sync, snapshot and log-rotate entries need root.
+
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+CONFIG=/etc/server-utils/server-utils.conf
+
+# Resource sample every five minutes (the sample itself takes five seconds).
+*/5 * * * * root /usr/local/bin/server-utils resource-monitor --config "$CONFIG" --interval 5 --count 1 --quiet
+
+# Restart services that are down.
+*/5 * * * * root /usr/local/bin/server-utils service-watchdog --config "$CONFIG" --quiet
+
+# Warn on full filesystems. Add --cleanup --yes to delete old logs automatically.
+17 * * * * root /usr/local/bin/server-utils disk-space --config "$CONFIG" --quiet
+
+# Daily authentication summary, kept next to the other logs.
+20 6 * * * root /usr/local/bin/server-utils log-analyzer --config "$CONFIG" --output /var/log/server-utils/auth-summary.txt
+
+# Certificate expiry.
+30 6 * * * root /usr/local/bin/server-utils cert-check --config "$CONFIG" --quiet
+
+# Firewall ruleset backup.
+45 2 * * * root /usr/local/bin/server-utils firewall-sync backup --config "$CONFIG" --quiet
+
+# Configuration snapshot.
+30 2 * * * root /usr/local/bin/server-utils snapshot --config "$CONFIG" --quiet
+
+# Compress yesterday's logs and delete logs past retention.
+15 3 * * * root /usr/local/bin/server-utils log-rotate --config "$CONFIG" --yes --quiet
+
+# Old temp files, once a week.
+25 4 * * 0 root /usr/local/bin/server-utils tmp-purge --config "$CONFIG" --yes --quiet
+
+# Unused account report, once a week.
+40 6 * * 1 root /usr/local/bin/server-utils user-cleanup --config "$CONFIG" --no-packages
+
+# Encrypted upload example. Set BACKUP_BACKEND and the remote in the command.
+# 0 4 * * * root /usr/local/bin/server-utils remote-sync --source /var/backups/db --remote backup@example.com:/backups/ --config "$CONFIG" --keep-local --quiet
