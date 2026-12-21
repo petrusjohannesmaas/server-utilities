@@ -184,13 +184,13 @@ while :; do
         fi
         read -r disk_total disk_used disk_avail disk_pct <<<"$disk"
         disk_pct=${disk_pct%\%}
-        rows+=("$(awk -v ts="$timestamp" -v host="$host" -v load="$load1" -v cpu="$cpu_pct" \
+        rows+=("$(awk -v ts="$timestamp" -v host="$host" -v load1="$load1" -v cpu="$cpu_pct" \
             -v mt="$mem_total" -v mu="$mem_used" -v ma="$mem_avail" -v mp="$mem_pct" \
             -v st="$swap_total" -v su="$swap_used" -v sp="$swap_pct" \
             -v mount="$mount" -v dt="$disk_total" -v du="$disk_used" -v da="$disk_avail" -v dp="$disk_pct" \
             'BEGIN {
                 printf "%s,%s,%s,%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%s,%.2f,%.2f,%.2f,%s\n",
-                    ts, host, load, cpu, mt, mu, ma, mp, st, su, sp,
+                    ts, host, load1, cpu, mt, mu, ma, mp, st, su, sp,
                     mount, dt / 1073741824, du / 1073741824, da / 1073741824, dp
             }')")
     done
